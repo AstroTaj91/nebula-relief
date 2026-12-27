@@ -1,0 +1,584 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{TeX Gyre Pagella}
+  \setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{caption}\captionsetup{font=small,labelfont=bf}
+\usepackage{etoolbox}\AtBeginEnvironment{longtable}{\small}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Relief volumes: interactive 3D nebula rendering from a single image},
+  pdfauthor={Taj Sarin},
+  colorlinks=true,
+  linkcolor={black},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Relief volumes: interactive 3D nebula rendering from a single
+image}
+\author{Taj Sarin\\[3pt] {\normalsize Tempus Innovation}}
+\date{28 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\texttt{nebula-relief} is an open-source tool that converts a single
+image of an emission nebula into an interactive three-dimensional scene
+rendered in real time in a web browser.
+
+A bake step combines a geometry prior taken from published work with
+relief integrated from image shading, and writes a small scene folder. A
+WebGL2 viewer ray-marches that scene as a glowing sheet over an opaque
+cloud with a volumetric haze, and runs a stellar wind as GPU particles
+that collide with the same surface.
+
+On 60 synthetic scenes with a known surface, shading-integrated relief
+correlates with the true relief pattern at r = 0.42 to 0.50. Two simpler
+brightness rules give r = −0.05 to −0.08. Absolute height error is set
+almost entirely by the prior: adding shading lowers RMS error by about
+2.5\%. The depth is therefore a labelled model for visualization and
+teaching, not a measurement. The tool is demonstrated on the Hubble ACS
+mosaic of the Orion Nebula.
+\end{abstract}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{fig_scene.jpg}
+\caption{The Orion scene in the viewer, depth exaggerated four times
+(the default). (a) The whole scene box from an oblique angle. (b) A
+close view along the surface near the Trapezium. The bright points are
+the illustrative wind particles. Image data: NASA, ESA, M. Robberto
+(STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team.}
+\end{figure}
+
+\hypertarget{statement-of-need}{%
+\section{Statement of need}\label{statement-of-need}}
+
+\texttt{nebula-relief} turns one image of an emission nebula into an
+interactive 3D scene that runs in any WebGL2 browser, with no install
+and no backend.
+
+Three groups lack a tool like this today:
+
+\begin{itemize}
+\item
+  \textbf{Outreach teams and educators.} Three-dimensional nebula
+  fly-throughs are made by specialist studios with film-production tools
+  and ship as fixed videos. A viewer cannot change the angle, the depth
+  or the target.
+\item
+  \textbf{Astronomers with a new image.} Volume tools for research data
+  (yt, glue, FRELLED and similar) expect a 3D data cube or a simulation.
+  Most nebula observations are 2D images, and there is no light path
+  from a FITS file to a shareable 3D view.
+\item
+  \textbf{Students and the public.} New public images from Hubble, Webb
+  and now Roman arrive faster than studios can model them by hand.
+\end{itemize}
+
+The tool makes the depth model explicit, editable and labelled as a
+model. Every scene records the assumptions used to build it, and true
+scale is one slider position.
+
+\hypertarget{related-work}{%
+\section{Related work}\label{related-work}}
+
+Shaping a 3D surface under a nebula image is an established idea, and
+this paper claims no new reconstruction of any nebula. The contribution
+is an open, browser-native, real-time implementation whose depth step is
+tested against a known answer.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.22}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.35}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Prior work
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it did
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Relation to this tool
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{https://www.cs.uaf.edu/~genetti/Research/Papers/EG00/Orion.html}{Nadeau
+et al.~2001} & 3D volumetric visualization of the Orion Nebula for the
+Hayden Planetarium: a surface model with procedural emissive gas layers
+& Same family of model; this tool runs it in real time in a browser with
+open code \\
+\href{https://svs.gsfc.nasa.gov/30957}{Summers et al.~2018} & Flight
+Through the Orion Nebula: a terrain-like 3D model with Hubble and
+Spitzer images overlaid, released as a film & Same concept for Orion;
+this tool is interactive and reusable on other images \\
+\href{https://www.graphics.tu-bs.de/upload/people/magnor/publications/tvcg05.pdf}{Magnor
+et al. 2005}; Linţu et al. 2007 & Constrained inverse volume rendering:
+recovers axisymmetric planetary nebulae from one image by optimization &
+Stronger physics for symmetric objects; this tool targets irregular
+cloud faces and trades rigor for speed \\
+\href{https://graphics.tu-bs.de/publications/wenger2012visualization}{Wenger
+et al.~2012} & Compressed-sensing tomography of symmetric nebulae on
+multiple GPUs & Higher fidelity at far higher compute cost \\
+\href{https://arxiv.org/abs/1003.2012}{Steffen et al.~2011} & Shape:
+interactive 3D morpho-kinematic modeling for astrophysics & A research
+modeling tool; this tool is a viewer and outreach pipeline \\
+\href{https://startools.org/modules/3d}{StarTools Stereo 3D};
+\href{https://www.deepskycolors.com/astro/docs/tools/DeepParallax/DeepParallax.html}{DeepParallax}
+& Synthesize plausible depth from a single astrophoto for stereo and
+parallax output & Closest in spirit; this tool adds a ray-marched
+volume, published geometry as a prior, and a quantitative test \\
+\end{longtable}
+
+The survey by \href{https://arxiv.org/abs/2106.00152}{Lan et al.~2021}
+files this line of work under object reconstruction from 2D images. The
+Orion depth prior follows the published geometry of Wen and O'Dell
+(1995) and later work by O'Dell and collaborators.
+
+\hypertarget{method}{%
+\section{Method}\label{method}}
+
+The model treats the nebula as one emitting surface \(z(x, y)\) on the
+face of an opaque cloud, lit by a known star, with \(z\) measured toward
+the observer and \(z = 0\) at the star.
+
+\hypertarget{height-model}{%
+\subsection{Height model}\label{height-model}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Prior from published geometry.} For a blister H II region the
+  surface is a concave bowl:
+\end{enumerate}
+
+\[z_{p}(\rho) = - d + A\left( 1 - e^{- \left( \rho/\rho_{s} \right)^{2}} \right)\]
+
+Here \(\rho\) is projected distance from the star and \(d\) is the
+star's height above the floor. For Orion \(d = 0.15\) pc, the published
+separation of θ¹ Ori C from the main ionization front. \(A = 0.60\) pc
+and \(\rho_s = 1.05\) pc are our choices for a plausible cavity, not
+fits.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \textbf{Relief from shading.} A face lit by a point star has
+  brightness that depends on its radial slope:
+\end{enumerate}
+
+\[S \propto \frac{g + \rho\text{ }\partial z^{\prime}/\partial\rho}{r^{3}},\qquad g = - z_{p} + \rho\text{ }\frac{dz_{p}}{d\rho}\]
+
+With \(c\) the log ratio of fine-scale to smooth brightness, the relief
+slope follows and is integrated outward along rays from the star:
+
+\[\frac{\partial z^{\prime}}{\partial\rho} = \frac{g\text{ }(e^{c} - 1)}{\rho}\]
+
+The integration runs in polar coordinates. Radial drift is removed with
+a wide high-pass, neighbouring rays are lightly smoothed, and the relief
+is faded out under the star, where the integral diverges and the
+published distance \(d\) is the trusted datum. A single gain of 1.9,
+calibrated once on synthetic tuning scenes, absorbs the tone compression
+of display images.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  \textbf{Guards.} Stars are removed by a morphological opening before
+  any brightness is used. Relief is faded to zero where the image has no
+  light, so dark regions follow the prior only.
+\end{enumerate}
+
+\hypertarget{rendering}{%
+\subsection{Rendering}\label{rendering}}
+
+A fragment shader marches each pixel's ray through the scene box. Three
+terms are accumulated front to back:
+
+\begin{itemize}
+\item
+  \textbf{Glowing sheet.} A Gaussian layer of thickness \(t\) on the
+  surface. Its contribution over each step is integrated exactly with
+  the error function, so the surface stays sharp at coarse steps. Colour
+  is sampled from the image at the crossing point. Limb brightening on
+  tilted faces saturates instead of diverging.
+\item
+  \textbf{Cavity haze.} An exponential glow in front of the sheet,
+  coloured from blurred image mips and modulated by 3D noise.
+\item
+  \textbf{Cloud.} Everything behind the sheet is opaque, which gives
+  self-occlusion and dark cut faces at the box edge.
+\end{itemize}
+
+Step length adapts to height above the surface, between \(0.9\,t\) and
+5\% of the box width.
+
+\hypertarget{particles}{%
+\subsection{Particles}\label{particles}}
+
+A stellar wind is simulated on the GPU with transform feedback.
+Particles leave the star, collide with the same height field, lose their
+inward velocity, heat, slide along the face and lift off. A tap on the
+surface releases a burst along the local normal. This layer is
+illustrative and uses no physical time scale.
+
+\hypertarget{implementation-and-usage}{%
+\section{Implementation and usage}\label{implementation-and-usage}}
+
+The tool has two parts: a Python bake step (NumPy and OpenCV, about 350
+lines including the synthetic test scenes) and a static viewer (plain
+WebGL2, one HTML file and one 427-line script, no libraries and no build
+step).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Describe the target in a small config file: image, field of view,
+  distance, star position, prior type.
+\item
+  Run \texttt{nebrelief\ bake\ config.json\ -\/-out\ scene/}. This
+  writes a colour texture, a 16-bit height map, and \texttt{scene.json}
+  with every model parameter used.
+\item
+  Run \texttt{nebrelief\ serve\ scene/}, or copy the folder to any
+  static host. The folder is the whole deliverable.
+\end{enumerate}
+
+A live demo of the Orion scene runs at
+\href{https://orion-nebula-3d.vercel.app}{orion-nebula-3d.vercel.app}.
+It serves the same height map, textures, scene file and viewer script
+that a fresh bake of the repository example produces.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4054}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5676}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status in v0.1
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+JPEG, PNG, TIFF press images & Run on the 6,000 px Hubble Orion
+mosaic \\
+FITS, one band or three as RGB & Covered by one test that uses a
+synthetic FITS file; asinh stretch. Not yet run on archive data \\
+ASDF (Roman) & Reader present, never run on a real file \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.1757}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7973}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Prior
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Use
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{blister} & Cavity on a cloud face lit by a nearby star, such as
+Orion \\
+\texttt{dome} & Near side of a shell or bubble. Implemented, not yet
+tested \\
+\texttt{flat} & No geometry assumed; relief only, contrast mode \\
+\end{longtable}
+
+Roman launched on 30 August 2026
+(\href{https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/}{NASA}),
+and its data products use the ASDF format
+(\href{https://www.stsci.edu/contents/newsletters/2026-volume-43-issue-01/join-the-roman-research-nexus-plug-into-a-full-suite-of-resources-and-simulated-data}{STScI}).
+ASDF support is unverified until it has been run on public Roman images.
+
+The viewer has been run in headless Chrome with a software renderer
+only. Frame rates on phones and laptops have not been measured.
+
+\hypertarget{validation}{%
+\section{Validation}\label{validation}}
+
+Shading integration recovers the pattern of the relief (r = 0.42 to
+0.50) but barely improves absolute height, which the prior controls.
+
+The test builds synthetic cloud faces with a known surface, renders each
+as a tone-compressed image with noise and 150 stars, runs the bake step
+with its default prior, and compares the result with the truth inside
+1.2 pc of the star. Each true surface is a bowl with random rise (0.4 to
+0.8 pc) and scale (0.8 to 1.3 pc) plus random bumps, so the tool's prior
+is never exactly right. Values are mean ± standard deviation over 20
+scenes per row.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1154}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1410}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1795}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1795}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1923}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+True relief size (pc)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pattern r, shading
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pattern r, local contrast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pattern r, brighter = nearer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+RMS error, prior only (pc)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+RMS error, prior + shading (pc)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.05 & 0.50 ± 0.02 & −0.05 ± 0.02 & −0.07 ± 0.02 & 0.089 ± 0.038 & 0.087
+± 0.036 \\
+0.10 & 0.44 ± 0.04 & −0.06 ± 0.03 & −0.07 ± 0.02 & 0.141 ± 0.035 & 0.138
+± 0.033 \\
+0.20 & 0.42 ± 0.06 & −0.07 ± 0.04 & −0.08 ± 0.03 & 0.258 ± 0.053 & 0.251
+± 0.053 \\
+\end{longtable}
+
+\begin{itemize}
+\item
+  \textbf{Pattern.} Local contrast and the brighter-is-nearer rule carry
+  no height information in this test. Brightness under a point star
+  encodes slope toward the star, not height, so it must be integrated.
+\item
+  \textbf{Absolute height.} Shading lowers RMS error by 2.5 to 2.6\% and
+  beats the prior alone in 42 of 60 scenes. The local-contrast relief
+  used in the first prototype raises RMS error to 0.19 to 0.34 pc.
+\item
+  \textbf{Foreground dust.} With dust lanes of optical depth up to 2
+  that are unrelated to height, pattern correlation falls only to 0.40
+  to 0.48.
+\end{itemize}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{fig_validation.png}
+\caption{Synthetic test, scenes without foreground dust. (a) Correlation
+with the true relief pattern. (b) RMS height error. Points are means
+over 20 scenes; bars are one standard deviation. (c) One scene: the
+synthetic image, its true relief, and the relief recovered by shading
+integration and by local contrast.}
+\end{figure}
+
+How the numbers were produced: the gain was fixed on seeds 100 to 109. A
+first report run on seeds 0 to 19 exposed a bug, where re-pinning the
+floor at the star added a height offset. After the fix, the values above
+come from fresh seeds 200 to 219. A later check found that the polar
+transform could leave undefined pixels (OpenCV 5.0.0), so it was
+replaced by an explicit transform. \texttt{paper/validation.py}, rerun
+on the published code, reproduces the per-scene and summary tables
+exactly (NumPy 2.5.3, OpenCV 5.0.0); other versions are untested. Figure
+2 was drawn before the transform change, and its plotted values are
+unchanged to three decimals.
+
+This test checks the method against its own forward model. It does not
+show that real nebulae obey that model.
+
+\hypertarget{limitations}{%
+\section{Limitations}\label{limitations}}
+
+The depth in every scene is a model, and the viewer says so on screen.
+
+\begin{itemize}
+\item
+  \textbf{One surface only.} A height field cannot represent overhangs,
+  detached clouds or free-standing pillars. Objects like the Pillars of
+  Creation need a true voxel volume, which is planned.
+\item
+  \textbf{Press images are not photometric.} Tone-mapped colour
+  composites compress and mix emission lines. A calibrated Hα image
+  would suit the shading step better.
+\item
+  \textbf{No real-data validation yet.} The Orion scene has not been
+  compared with the published three-dimensional model of the ionization
+  front. That comparison is the next test.
+\item
+  \textbf{Prior dominates.} Large-scale shape comes from the prior. For
+  objects without published geometry the result is illustrative only.
+\item
+  \textbf{Single star.} The shading model assumes one dominant star.
+  Orion has a second important ionizing star, θ² Ori A, which is
+  ignored.
+\item
+  \textbf{Stars on the surface.} Stars are painted on the sheet and
+  smear on steep faces. Lifting them into 3D points is planned.
+\item
+  \textbf{Depth exaggeration.} True-scale Orion is a shallow dish, about
+  0.6 pc of relief across 3.3 pc. The default view exaggerates depth
+  four times and labels it.
+\end{itemize}
+
+\hypertarget{availability}{%
+\section{Availability}\label{availability}}
+
+Version 0.1.0 of the code, with the Orion example, tests, validation
+script and tables, is public under the MIT license at
+\href{https://github.com/AstroTaj91/nebula-relief}{github.com/AstroTaj91/nebula-relief}.
+A live demo is at
+\href{https://orion-nebula-3d.vercel.app}{orion-nebula-3d.vercel.app}.
+
+\begin{itemize}
+\item
+  \textbf{Image credit.} NASA, ESA, M. Robberto (STScI/ESA) and the
+  Hubble Space Telescope Orion Treasury Project Team. The image is not
+  covered by the MIT license.
+\item
+  \textbf{AI use.} The software, the validation runs and this paper were
+  produced by the author working with Claude (Anthropic, model Fable
+  5.2). The author directed the work and is responsible for the content.
+\end{itemize}
+
+\hypertarget{references}{%
+\section{References}\label{references}}
+
+\begin{itemize}
+\item
+  Abel, N. P., Ferland, G. J., O'Dell, C. R. 2019. The Structure of the
+  Orion Nebula in the Direction of θ¹ Ori C. ApJ 881, 130.
+  \href{https://doi.org/10.3847/1538-4357/ab2a6e}{doi:10.3847/1538-4357/ab2a6e}
+\item
+  Lan, F., Young, M., Anderson, L., Ynnerman, A., Bock, A., Borkin, M.
+  A., Forbes, A. G., Kollmeier, J. A., Wang, B. 2021. Visualization in
+  Astrophysics: Developing New Methods, Discovering Our Universe, and
+  Educating the Earth.
+  \href{https://arxiv.org/abs/2106.00152}{arXiv:2106.00152}
+\item
+  Linţu, A., Lensch, H. P. A., Magnor, M., El-Abed, S., Seidel, H.-P.
+  2007. 3D Reconstruction of Emission and Absorption in Planetary
+  Nebulae. Volume Graphics 2007, 9--16.
+  \href{https://doi.org/10.2312/VG/VG07/009-016}{doi:10.2312/VG/VG07/009-016}
+\item
+  Magnor, M., Kindlmann, G., Hansen, C., Duric, N. 2005. Reconstruction
+  and Visualization of Planetary Nebulae. IEEE TVCG 11(5), 485--496.
+  \href{https://doi.org/10.1109/TVCG.2005.84}{doi:10.1109/TVCG.2005.84}
+\item
+  Nadeau, D. R., Genetti, J. D., Napear, S., Pailthorpe, B., Emmart, C.,
+  Wesselak, E., Davidson, D. 2001. Visualizing Stars and Emission
+  Nebulas. Computer Graphics Forum 20(1), 27--33.
+  \href{https://doi.org/10.1111/1467-8659.00472}{doi:10.1111/1467-8659.00472}
+\item
+  O'Dell, C. R., Abel, N. P., Ferland, G. J. 2020. Deciphering the 3D
+  Orion Nebula-I: Expanding Shells in the Huygens Region. ApJ 891, 46.
+  \href{https://doi.org/10.3847/1538-4357/ab723d}{doi:10.3847/1538-4357/ab723d}.
+  Source of the 383 pc distance and the 0.15 ± 0.05 pc separation
+  adopted here, each cited there from earlier work.
+\item
+  O'Dell, C. R., Henney, W. J., Abel, N. P., Ferland, G. J., Arthur, S.
+  J. 2009. The Three-Dimensional Dynamic Structure of the Inner Orion
+  Nebula. AJ 137, 367--382.
+  \href{https://doi.org/10.1088/0004-6256/137/1/367}{doi:10.1088/0004-6256/137/1/367}
+\item
+  Steffen, W., Koning, N., Wenger, S., Morisset, C., Magnor, M. 2011.
+  Shape: A 3D Modeling Tool for Astrophysics. IEEE TVCG 17(4), 454--465.
+  \href{https://doi.org/10.1109/TVCG.2010.62}{doi:10.1109/TVCG.2010.62}
+\item
+  Summers, F. et al.~2018. Flight Through the Orion Nebula in Visible
+  and Infrared Light. \href{https://svs.gsfc.nasa.gov/30957}{NASA SVS
+  30957}
+\item
+  Wen, Z., O'Dell, C. R. 1995. A Three-Dimensional Model of the Orion
+  Nebula. ApJ 438, 784.
+\item
+  Wenger, S., Ament, M., Guthe, S., Lorenz, D., Tillmann, A., Weiskopf,
+  D., Magnor, M. 2012. Visualization of Astronomical Nebulae via
+  Distributed Multi-GPU Compressed Sensing Tomography. IEEE TVCG 18(12),
+  2188--2197.
+  \href{https://graphics.tu-bs.de/publications/wenger2012visualization}{Publication
+  page}
+\item
+  Hubble image:
+  \href{https://science.nasa.gov/asset/hubble/hubbles-sharpest-view-of-the-orion-nebula}{Hubble's
+  Sharpest View of the Orion Nebula}, NASA Science.
+\end{itemize}
+
+\end{document}

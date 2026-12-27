@@ -66,6 +66,10 @@ One surface only (no overhangs or free-standing pillars), one illuminating star,
 
 This builds on ideas from Nadeau et al. 2001 (Orion for the Hayden Planetarium), Summers et al. 2018 (Flight Through the Orion Nebula), Magnor et al. 2005, Wenger et al. 2012, Steffen et al. 2011 (Shape), and depth tools for astrophotography such as StarTools Stereo 3D and DeepParallax. See the paper draft for links.
 
+## Paper
+
+`paper/relief-volumes-paper.pdf` describes the method, the validation and the limits.
+
 ## Credits
 
 Example image: NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team.

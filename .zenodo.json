@@ -1,0 +1,29 @@
+{
+  "title": "nebula-relief: interactive 3D nebula rendering from a single image",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sarin, Taj",
+      "affiliation": "Tempus Innovation"
+    }
+  ],
+  "description": "<p>nebula-relief converts a single image of an emission nebula into an interactive 3D scene that runs in any WebGL2 browser. A Python bake step combines a geometry prior from published work with relief integrated from image shading; a static viewer ray-marches the result and runs an illustrative GPU particle wind. The depth is a labelled model for visualization and teaching, not a measurement. Includes the Orion Nebula example, tests, a synthetic validation and the software paper.</p>",
+  "keywords": [
+    "nebula",
+    "Orion Nebula",
+    "volume rendering",
+    "WebGL",
+    "astronomy visualization",
+    "H II regions",
+    "open source"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://orion-nebula-3d.vercel.app",
+      "relation": "isSupplementedBy",
+      "resource_type": "other"
+    }
+  ]
+}
