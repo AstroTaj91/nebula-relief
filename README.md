@@ -2,7 +2,7 @@
 
 Turn one image of an emission nebula into an interactive 3D scene that runs in any WebGL2 browser.
 
-**Live demo (Orion Nebula):** https://orion-nebula-3d.vercel.app
+**Live demo (Orion Nebula):** https://orion-nebula-3d.vercel.app (the unchanged v0.1.0 output is kept at https://orion-nebula-3d.vercel.app/v0.1/)
 
 **Status: v0.1.0, early.** The depth in every scene is a *model*, not a measurement. Read "What is and is not tested" before you rely on it.
 
