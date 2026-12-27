@@ -9,21 +9,29 @@
       "affiliation": "Tempus Innovation"
     }
   ],
-  "description": "<p>nebula-relief converts a single image of an emission nebula into an interactive 3D scene that runs in any WebGL2 browser. A Python bake step combines a geometry prior from published work with relief integrated from image shading; a static viewer ray-marches the result and runs an illustrative GPU particle wind. The depth is a labelled model for visualization and teaching, not a measurement. Includes the Orion Nebula example, tests, a synthetic validation and the software paper.</p>",
+  "description": "<p>nebula-relief converts a single image of an emission nebula into an interactive 3D scene that runs in any WebGL2 browser. A Python bake step combines a geometry prior from published work with relief integrated from image shading; a static viewer ray-marches the result and runs an illustrative GPU particle wind. The depth is a labelled model for visualization and teaching, not a measurement. Includes the Orion Nebula example, tests, a synthetic validation and the software paper.</p><p>The live demo extends the first release with a light slider (Chandra X-ray, Hubble visible, 2MASS infrared, registered to 0.17 arcsec with Gaia positions), a full-resolution core tile, and a view of 1,311 Gaia DR3 stars at their measured distances. The cluster lies at 392 ± 3 pc, but a typical member is known only to ±16 pc, about 27 times the modelled depth of the nebula, so Gaia cannot place individual stars within it.</p>",
   "keywords": [
+    "2MASS",
+    "astronomy visualization",
+    "Chandra",
+    "Gaia",
+    "H II regions",
     "nebula",
+    "open source",
     "Orion Nebula",
     "volume rendering",
-    "WebGL",
-    "astronomy visualization",
-    "H II regions",
-    "open source"
+    "WebGL"
   ],
   "related_identifiers": [
     {
       "identifier": "https://orion-nebula-3d.vercel.app",
       "relation": "isSupplementedBy",
       "resource_type": "other"
+    },
+    {
+      "identifier": "https://github.com/AstroTaj91/orion-nebula-3d",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
     }
   ]
 }

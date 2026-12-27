@@ -93,6 +93,8 @@ image}
 \author{Taj Sarin\\[3pt] {\normalsize Tempus Innovation}}
 \date{28 December 2026}
 
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -113,6 +115,15 @@ almost entirely by the prior: adding shading lowers RMS error by about
 2.5\%. The depth is therefore a labelled model for visualization and
 teaching, not a measurement. The tool is demonstrated on the Hubble ACS
 mosaic of the Orion Nebula.
+
+The live demo extends the first release in three ways. A slider fades
+the surface between X-ray (Chandra), visible (Hubble) and infrared
+(2MASS) images, registered to 0.17 arcsec with Gaia star positions. A
+full-resolution tile sharpens the core. A second view places 1,311 Gaia
+DR3 stars at their measured distances with their errors. The cluster
+lies at 392 ± 3 pc, but a typical member is known only to ±16 pc, about
+27 times the modelled depth of the nebula. Gaia therefore cannot place
+individual stars within the nebula.
 \end{abstract}
 
 \begin{figure}
@@ -302,6 +313,13 @@ inward velocity, heat, slide along the face and lift off. A tap on the
 surface releases a burst along the local normal. This layer is
 illustrative and uses no physical time scale.
 
+The real wind is less simple. θ¹ Ori C drives a relatively strong
+radiation-driven wind and has a dipole magnetic field of about 1060 G.
+The field channels the wind from both hemispheres toward the magnetic
+equator, where the streams collide, shock and emit hard X-rays (Gagné et
+al. 2005). The particle layer leaves the star evenly in all directions
+and ignores this.
+
 \hypertarget{implementation-and-usage}{%
 \section{Implementation and usage}\label{implementation-and-usage}}
 
@@ -328,7 +346,8 @@ A live demo of the Orion scene runs at
 \href{https://orion-nebula-3d.vercel.app/v0.1/}{orion-nebula-3d.vercel.app/v0.1}.
 It serves the same height map, textures, scene file and viewer script
 that a fresh bake of the repository example produces. The front page of
-that site has since gained features that are not part of version 0.1.0.
+that site has since gained the features described under Extensions in
+the live demo, which are not part of version 0.1.0.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4054}}
@@ -465,6 +484,150 @@ unchanged to three decimals.
 This test checks the method against its own forward model. It does not
 show that real nebulae obey that model.
 
+\hypertarget{extensions-in-the-live-demo}{%
+\section{Extensions in the live demo}\label{extensions-in-the-live-demo}}
+
+After version 0.1.0 the demo gained three features: other wavelengths, a
+sharper core, and a view of the stars at their measured distances. Their
+code is in the demo's repository,
+\href{https://github.com/AstroTaj91/orion-nebula-3d}{github.com/AstroTaj91/orion-nebula-3d},
+and is not yet in the released tool. The viewer reads two optional
+entries in \texttt{scene.json}, \texttt{bands} and \texttt{detail}.
+Scenes without them render as before.
+
+\hypertarget{registration-to-the-sky}{%
+\subsection{Registration to the sky}\label{registration-to-the-sky}}
+
+The press mosaic carries no sky coordinates. We fitted an affine map
+from tangent-plane sky offsets to image pixels, using Gaia DR3 positions
+(Gaia Collaboration 2023) from a cone search at MAST. Of 908 Gaia stars
+brighter than G = 17 in the field, 795 matched an image peak within 4
+pixels on the 6000-pixel image. A RANSAC fit kept 656 of them with an
+RMS of 0.55 pixel, or 0.17 arcsec. The fitted scale is 0.300 arcsec per
+pixel and the rotation is 0.01°: north is up and east is left.
+
+\hypertarget{other-wavelengths}{%
+\subsection{Other wavelengths}\label{other-wavelengths}}
+
+\begin{itemize}
+\item
+  \textbf{Infrared.} 2MASS J, H and K images (Skrutskie et al. 2006)
+  from NASA SkyView, resampled onto the Hubble frame at 2048 pixels and
+  shown as blue, green and red. Point sources in the resampled K image
+  agree with Gaia to a median of 0.04 arcsec per axis, with 0.41 arcsec
+  scatter (544 stars).
+\item
+  \textbf{X-ray.} One 99.9 ks Chandra ACIS exposure from January 2003
+  (ObsID 4395), part of the Chandra Orion Ultradeep Project (Getman et
+  al. 2005), from the HEASARC archive. Events were binned on the same
+  frame in three bands, 0.5 to 1.7, 1.7 to 2.8 and 2.8 to 8 keV, shown
+  as red, green and blue. X-ray sources sat 0.8 arcsec from their Gaia
+  positions (319 stars, 0.53 arcsec scatter about that offset), and the
+  offset was removed. The exposure covers 36\% of the frame. The rest
+  has no X-ray data, and the viewer says so.
+\end{itemize}
+
+A slider cross-fades the surface colour between neighbouring bands
+(Figure 3). Every band is draped on the height model built from the
+visible image. That is a display choice. Most X-ray and infrared sources
+are stars, which do not lie on the ionization front. The draped view
+shows registered images on one surface. It is not a 3D reconstruction at
+those wavelengths.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{fig_bands.png}
+\caption{The three bands of the light slider on the Hubble frame. (a)
+Visible. (b) Infrared: 2MASS J, H and K as blue, green and red. (c)
+X-ray: Chandra ACIS ObsID 4395, 0.5 to 8 keV, soft to hard as red to
+blue. Black outside the tilted square in (c) is the edge of the
+detector, not an absence of X-rays. Credits: NASA, ESA, M. Robberto
+(STScI/ESA) and the HST Orion Treasury Project Team; 2MASS/UMass/IPAC-Caltech/NASA/NSF;
+NASA/CXC.}
+\end{figure}
+
+\textbf{Variability of the central star.} In the X-ray band the marker
+for θ¹ Ori C brightens and fades. Gagné et al. (1997) found with the
+ROSAT HRI that the star's count rate swings between 0.26 and 0.41 counts
+per second with a period of about 15 days, in step with its 15.4 day
+optical cycle. The viewer scales the marker between 0.63 and 1 on a
+sine, one cycle every 8 seconds. The sine is a simplification of the
+measured light curve, and the ROSAT band is softer than the Chandra band
+shown.
+
+\textbf{Core tile.} A 4096-pixel crop of the 18000-pixel release around
+the Trapezium, 6.8 arcmin across at 0.1 arcsec per pixel, replaces the
+base texture where that would be magnified. Its mean absolute Laplacian
+is 1.57, against 1.18 for the same area upsampled from the 6000-pixel
+copy: about a third more fine detail.
+
+\hypertarget{can-gaia-place-the-stars-in-depth}{%
+\subsection{Can Gaia place the stars in
+depth?}\label{can-gaia-place-the-stars-in-depth}}
+
+Stars are painted on the surface. The natural fix would lift each star
+to its measured distance. We tested whether Gaia DR3 parallaxes allow
+that.
+
+The field holds 2,402 Gaia sources, 1,933 of them with parallaxes. We
+added a zero point of 0.017 mas, the global offset of Lindegren et al.
+(2021) and not their correction by magnitude and colour. We kept the
+1,311 stars with RUWE below 1.4 and parallax signal-to-noise above 5. A
+star counts as a cluster member if its parallax lies within three times
+its error, combined in quadrature with 0.05 mas, of the sample median
+(2.529 mas), and its proper motion lies within 3 mas per year of the
+cluster's. That gives 1,119 members, 102 foreground stars and 90
+background stars.
+
+The members' weighted mean parallax is 2.548 ± 0.002 mas. With a 0.02
+mas systematic floor the distance is 392.5 ± 3.1 pc, 2.5\% farther than
+the 383 pc adopted for the scene scale. Distances to the Orion complex
+from Gaia were already published from DR2 (Kounkel et al. 2018). The
+value here is a check, not a new result. The reduced chi-square about
+the mean is 2.09. The excess scatter is 0.075 mas, or 11.6 pc. That is
+an upper bound on the real depth spread of the members, because it also
+holds unmodelled errors.
+
+For single stars, the 1 sigma distance error has a median of 16.4 pc
+(10th to 90th percentile: 6.0 to 49.1 pc). The best star reaches 1.9 pc,
+and 7.5\% of members are better than 5 pc. The modelled relief is 0.6 pc
+deep and the field is 3.3 pc wide. The median error is therefore 27
+times the relief and about 5 times the width of the field (Figure 5).
+θ¹ Ori C itself comes out at 397 +23/−20 pc.
+
+So Gaia DR3 separates foreground and background stars from the cluster,
+and fixes the cluster's distance to about 1\%. It cannot order the
+members in depth at the scale of the nebula. The demo shows this in a
+second view (Figure 4): each star sits at its Gaia distance, with its
+error drawn as a line along the line of sight and the Hubble image as a
+plane at the cluster distance. The sky is stretched 58 times so the
+field can be seen, and a button removes the stretch. In the nebula view
+the stars stay on the surface.
+
+Gaia DR4 was not tested. The ESA archive was overloaded when this was
+run.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight]{fig_gaia_tab.png}
+\caption{The Gaia view of the demo. Filled dots are cluster members,
+open circles foreground stars and squares background stars. The line
+through each star is its 1 sigma distance error. The plane is the Hubble
+image at the cluster distance, with the sky stretched 58 times. Stars
+nearer than 250 pc or farther than 650 pc (86 of 1,314) are not drawn.
+Star data: ESA Gaia DR3.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth,height=\textheight]{fig_gaia_error.png}
+\caption{Distance error of each cluster member against its Gaia G
+magnitude (1,117 of the 1,119 members; two have no G magnitude). Dashed
+lines mark the depth of the modelled relief and the width of the scene.
+The solid line is the median over all members. Every member's error
+exceeds the modelled depth of the nebula.}
+\end{figure}
+
 \hypertarget{limitations}{%
 \section{Limitations}\label{limitations}}
 
@@ -492,7 +655,14 @@ The depth in every scene is a model, and the viewer says so on screen.
   ignored.
 \item
   \textbf{Stars on the surface.} Stars are painted on the sheet and
-  smear on steep faces. Lifting them into 3D points is planned.
+  smear on steep faces. Gaia DR3 cannot supply their depths at this
+  scale (see Extensions in the live demo).
+\item
+  \textbf{Other bands are draped.} The X-ray and infrared images share
+  the depth model of the visible image and have no depth of their own.
+  The X-ray layer is a single 100 ks exposure. A deeper layer could
+  stack all the Ultradeep Project exposures, or use the 2.1 Ms Chandra
+  grating data set of Schulz et al. (2024).
 \item
   \textbf{Depth exaggeration.} True-scale Orion is a shallow dish, about
   0.6 pc of relief across 3.3 pc. The default view exaggerates depth
@@ -507,12 +677,26 @@ script and tables, is public under the MIT license at
 \href{https://github.com/AstroTaj91/nebula-relief}{github.com/AstroTaj91/nebula-relief}.
 A live demo of version 0.1.0 is at
 \href{https://orion-nebula-3d.vercel.app/v0.1/}{orion-nebula-3d.vercel.app/v0.1}.
+The extended demo is at
+\href{https://orion-nebula-3d.vercel.app}{orion-nebula-3d.vercel.app},
+with its source, star table and data notes at
+\href{https://github.com/AstroTaj91/orion-nebula-3d}{github.com/AstroTaj91/orion-nebula-3d}.
 
 \begin{itemize}
 \item
   \textbf{Image credit.} NASA, ESA, M. Robberto (STScI/ESA) and the
   Hubble Space Telescope Orion Treasury Project Team. The image is not
   covered by the MIT license.
+\item
+  \textbf{Data credit.} Gaia DR3: European Space Agency and the Gaia
+  Data Processing and Analysis Consortium, retrieved from MAST. 2MASS:
+  University of Massachusetts and IPAC/Caltech, funded by NASA and NSF,
+  retrieved from NASA SkyView. Chandra: NASA/CXC, retrieved from
+  HEASARC.
+\item
+  \textbf{Acknowledgment.} The Gaia test follows a question from Marc
+  Gagné (West Chester University), who asked whether Gaia parallaxes are
+  good enough to locate the stars in 3D. He has not reviewed this paper.
 \item
   \textbf{AI use.} The software, the validation runs and this paper were
   produced by the author working with Claude (Anthropic, model Fable
@@ -528,11 +712,41 @@ A live demo of version 0.1.0 is at
   Orion Nebula in the Direction of θ¹ Ori C. ApJ 881, 130.
   \href{https://doi.org/10.3847/1538-4357/ab2a6e}{doi:10.3847/1538-4357/ab2a6e}
 \item
+  Gagné, M., Caillault, J.-P., Stauffer, J. R., Linsky, J. L. 1997.
+  Periodic X-Ray Emission from the O7 V Star θ¹ Orionis C. ApJ 478,
+  L87--L90.
+  \href{https://doi.org/10.1086/310558}{doi:10.1086/310558}
+\item
+  Gagné, M., Oksala, M. E., Cohen, D. H., Tonnesen, S. K., ud-Doula, A.,
+  Owocki, S. P., Townsend, R. H. D., MacFarlane, J. J. 2005. Chandra
+  HETGS Multiphase Spectroscopy of the Young Magnetic O Star θ¹ Orionis
+  C. ApJ 628, 986--1005.
+  \href{https://doi.org/10.1086/430873}{doi:10.1086/430873}
+\item
+  Gaia Collaboration, Vallenari, A., Brown, A. G. A., Prusti, T., et
+  al. 2023. Gaia Data Release 3: Summary of the content and survey
+  properties. A\&A 674, A1.
+  \href{https://doi.org/10.1051/0004-6361/202243940}{doi:10.1051/0004-6361/202243940}
+\item
+  Getman, K. V., Flaccomio, E., Broos, P. S., et al. 2005. Chandra Orion
+  Ultradeep Project: Observations and Source Lists. ApJS 160, 319--352.
+  \href{https://doi.org/10.1086/432092}{doi:10.1086/432092}
+\item
+  Kounkel, M., Covey, K., Suárez, G., et al. 2018. The APOGEE-2 Survey
+  of the Orion Star-forming Complex. II. Six-dimensional Structure. AJ
+  156, 84.
+  \href{https://doi.org/10.3847/1538-3881/aad1f1}{doi:10.3847/1538-3881/aad1f1}
+\item
   Lan, F., Young, M., Anderson, L., Ynnerman, A., Bock, A., Borkin, M.
   A., Forbes, A. G., Kollmeier, J. A., Wang, B. 2021. Visualization in
   Astrophysics: Developing New Methods, Discovering Our Universe, and
   Educating the Earth.
   \href{https://arxiv.org/abs/2106.00152}{arXiv:2106.00152}
+\item
+  Lindegren, L., Bastian, U., Biermann, M., et al. 2021. Gaia Early Data
+  Release 3: Parallax bias versus magnitude, colour, and position. A\&A
+  649, A4.
+  \href{https://doi.org/10.1051/0004-6361/202039653}{doi:10.1051/0004-6361/202039653}
 \item
   Linţu, A., Lensch, H. P. A., Magnor, M., El-Abed, S., Seidel, H.-P.
   2007. 3D Reconstruction of Emission and Absorption in Planetary
@@ -558,6 +772,16 @@ A live demo of version 0.1.0 is at
   J. 2009. The Three-Dimensional Dynamic Structure of the Inner Orion
   Nebula. AJ 137, 367--382.
   \href{https://doi.org/10.1088/0004-6256/137/1/367}{doi:10.1088/0004-6256/137/1/367}
+\item
+  Schulz, N. S., Huenemoerder, D. P., Principe, D. A., Gagné, M.,
+  Günther, H. M., et al. 2024. The Nature of X-Rays from Young Stellar
+  Objects in the Orion Nebula Cluster: A Chandra HETGS Legacy Project.
+  ApJ 970, 190.
+  \href{https://doi.org/10.3847/1538-4357/ad47c2}{doi:10.3847/1538-4357/ad47c2}
+\item
+  Skrutskie, M. F., Cutri, R. M., Stiening, R., et al. 2006. The Two
+  Micron All Sky Survey (2MASS). AJ 131, 1163--1183.
+  \href{https://doi.org/10.1086/498708}{doi:10.1086/498708}
 \item
   Steffen, W., Koning, N., Wenger, S., Morisset, C., Magnor, M. 2011.
   Shape: A 3D Modeling Tool for Astrophysics. IEEE TVCG 17(4), 454--465.
