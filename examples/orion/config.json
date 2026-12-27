@@ -1,0 +1,10 @@
+{
+  "name": "Orion Nebula (M42)",
+  "image": "orion_6000.jpg",
+  "credit": "NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
+  "field_arcmin": 30.0,
+  "distance_pc": 383.0,
+  "star_xy": [0.443, 0.449],
+  "prior": {"type": "blister", "floor_pc": 0.15, "rise_pc": 0.60, "scale_pc": 1.05},
+  "depth_default": 4.0
+}

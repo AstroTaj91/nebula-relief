@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nebula-relief"
+version = "0.1.0"
+description = "Turn one image of an emission nebula into an interactive 3D relief volume that runs in the browser."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "opencv-python-headless"]
+
+[project.optional-dependencies]
+fits = ["astropy"]
+roman = ["asdf"]
+test = ["pytest", "astropy"]
+
+[project.scripts]
+nebrelief = "nebrelief.cli:main"
+
+[tool.setuptools]
+packages = ["nebrelief"]
