@@ -123,7 +123,10 @@ full-resolution tile sharpens the core. A second view places 1,311 Gaia
 DR3 stars at their measured distances with their errors. The cluster
 lies at 392 ± 3 pc, but a typical member is known only to ±16 pc, about
 27 times the modelled depth of the nebula. Gaia therefore cannot place
-individual stars within the nebula.
+individual stars within the nebula. A slider then shows, as a labelled
+simulation, what a wider pair of Gaia-grade telescopes would resolve: at
+about 55 au the typical error would match the modelled depth. A further
+layer marks 605 X-ray stars that Gaia cannot place.
 \end{abstract}
 
 \begin{figure}
@@ -487,8 +490,9 @@ show that real nebulae obey that model.
 \hypertarget{extensions-in-the-live-demo}{%
 \section{Extensions in the live demo}\label{extensions-in-the-live-demo}}
 
-After version 0.1.0 the demo gained three features: other wavelengths, a
-sharper core, and a view of the stars at their measured distances. Their
+After version 0.1.0 the demo gained five features: other wavelengths, a
+sharper core, a view of the stars at their measured distances, a
+telescope separation slider and a layer of stars Gaia cannot place. Their
 code is in the demo's repository,
 \href{https://github.com/AstroTaj91/orion-nebula-3d}{github.com/AstroTaj91/orion-nebula-3d},
 and is not yet in the released tool. The viewer reads two optional
@@ -628,6 +632,60 @@ The solid line is the median over all members. Every member's error
 exceeds the modelled depth of the nebula.}
 \end{figure}
 
+\subsection{What would a wider pair of telescopes see?}\label{telescope-slider}
+
+Gaia's parallax baseline is set by Earth's orbit, 2 au across. A slider
+in the Gaia view moves two Gaia-grade telescopes from 2 to 200 au apart.
+At 2 au the view shows the real data. Wider settings are a simulation and
+are labelled as one. For the same angular precision, each distance error
+is multiplied by 2 au divided by the separation. The dots also need
+assumed true depths: members are drawn from the cluster's own spread on
+the sky (standard deviations of 0.63 pc east to west and 0.76 pc north to
+south), which assumes the cluster is as deep as it is wide. No new noise
+is drawn. Each star's offset from its assumed depth is Gaia's own offset,
+scaled by the same factor, so the 2 au view is exactly the data.
+
+The median error, 16.4 pc, falls to the modelled depth of 0.6 pc near
+55 au (Figure 6, left). An error equal to the depth is still too large to
+order stars reliably, so this is a lower bound on the separation needed
+for that. It is a scaling argument, not a mission design. New Horizons
+has demonstrated parallax on two nearby stars from 47.1 au, at far lower
+precision than this would need (Lauer et al.\ 2025). Drawing distance
+errors in 3D is also not new; OpenSpace offers it for selected stars
+(Abbott and Reeves).
+The aim here is to let a viewer change the instrument on real stars.
+
+\subsection{Stars Gaia cannot place}\label{hidden-stars}
+
+The Chandra Orion Ultradeep Project lists 1,616 X-ray sources in the
+field (Getman et al.\ 2005a). Matched within 1 arcsec, 727 have a Gaia
+star with a good parallax. Of the other 889, 284 have no optical or
+infrared counterpart. The project's membership study judged many such
+sources likely background galaxies or uncertain detections (Getman et
+al.\ 2005b), so all 284 are left out. This also drops some deeply buried
+young stars.
+
+The remaining 605 are drawn on the image plane, because their distances
+are unknown (Figure 6, right). Gaia has no source at all for 324 of
+them. Of the 578 with a fitted absorbing column, 58\% have
+$\log N_{\mathrm{H}} > 22$, against 18\% of the Gaia-placed stars. That
+Orion holds many heavily obscured X-ray stars is long known (Feigelson et
+al.\ 2005); the layer makes visible which stars a parallax map leaves
+out. A few may be foreground stars.
+
+Absorption does not stand in for depth. Gaia's foreground, cluster and
+background stars have median $\log N_{\mathrm{H}}$ of 21.16, 21.49 and
+21.50 and overlap heavily.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth,height=\textheight,keepaspectratio]{fig_slider.png}
+\caption{Left: a simulation of two Gaia-grade telescopes 55 au apart,
+with assumed depths; the view has closed in on the nebula. Right: the
+real data with the layer of X-ray stars that Gaia cannot place (crosses,
+redder for more gas in front).}
+\end{figure}
+
 \hypertarget{limitations}{%
 \section{Limitations}\label{limitations}}
 
@@ -664,6 +722,9 @@ The depth in every scene is a model, and the viewer says so on screen.
   stack all the Ultradeep Project exposures, or use the 2.1 Ms Chandra
   grating data set of Schulz et al. (2024).
 \item
+  \textbf{The telescope slider is a scaling.} It ignores systematics,
+  timing and cost, and its depths beyond 2 au are assumed.
+\item
   \textbf{Depth exaggeration.} True-scale Orion is a shallow dish, about
   0.6 pc of relief across 3.3 pc. The default view exaggerates depth
   four times and labels it.
@@ -691,16 +752,16 @@ with its source, star table and data notes at
   \textbf{Data credit.} Gaia DR3: European Space Agency and the Gaia
   Data Processing and Analysis Consortium, retrieved from MAST. 2MASS:
   University of Massachusetts and IPAC/Caltech, funded by NASA and NSF,
-  retrieved from NASA SkyView. Chandra: NASA/CXC, retrieved from
-  HEASARC.
+  retrieved from NASA SkyView. Chandra: NASA/CXC, and the Ultradeep
+  Project catalogue, retrieved from HEASARC.
 \item
   \textbf{Acknowledgment.} The Gaia test follows a question from Marc
   Gagné (West Chester University), who asked whether Gaia parallaxes are
   good enough to locate the stars in 3D. He has not reviewed this paper.
 \item
   \textbf{AI use.} The software, the validation runs and this paper were
-  produced by the author working with Claude (Anthropic, model Fable
-  5.2). The author directed the work and is responsible for the content.
+  produced by the author working with Claude (Anthropic, models Claude
+  Fable 5.2 and Claude Sonnet 5.6). The author directed the work and is responsible for the content.
 \end{itemize}
 
 \hypertarget{references}{%
@@ -708,9 +769,17 @@ with its source, star table and data notes at
 
 \begin{itemize}
 \item
+  Abbott, B. and Reeves, Z. Star Distance Uncertainty. OpenSpace
+  documentation, release 0.22.
+  \href{https://docs.openspaceproject.com/releases-v0.22/content/milky-way/stars/star-distance-uncertainty/index.html}{docs.openspaceproject.com}
+\item
   Abel, N. P., Ferland, G. J., O'Dell, C. R. 2019. The Structure of the
   Orion Nebula in the Direction of θ¹ Ori C. ApJ 881, 130.
   \href{https://doi.org/10.3847/1538-4357/ab2a6e}{doi:10.3847/1538-4357/ab2a6e}
+\item
+  Feigelson, E. D., Getman, K., Townsley, L., et al. 2005. Global X-Ray
+  Properties of the Orion Nebula Region. ApJS 160, 379--389.
+  \href{https://arxiv.org/abs/astro-ph/0506503}{arXiv:astro-ph/0506503}
 \item
   Gagné, M., Caillault, J.-P., Stauffer, J. R., Linsky, J. L. 1997.
   Periodic X-Ray Emission from the O7 V Star θ¹ Orionis C. ApJ 478,
@@ -729,8 +798,14 @@ with its source, star table and data notes at
   \href{https://doi.org/10.1051/0004-6361/202243940}{doi:10.1051/0004-6361/202243940}
 \item
   Getman, K. V., Flaccomio, E., Broos, P. S., et al. 2005. Chandra Orion
-  Ultradeep Project: Observations and Source Lists. ApJS 160, 319--352.
+  Ultradeep Project: Observations and Source Lists (2005a). ApJS 160,
+  319--352.
   \href{https://doi.org/10.1086/432092}{doi:10.1086/432092}
+\item
+  Getman, K. V., Feigelson, E. D., Grosso, N., et al. 2005. Membership of
+  the Orion Nebula Population from the Chandra Orion Ultradeep Project
+  (2005b). ApJS 160, 353.
+  \href{https://doi.org/10.1086/432097}{doi:10.1086/432097}
 \item
   Kounkel, M., Covey, K., Suárez, G., et al. 2018. The APOGEE-2 Survey
   of the Orion Star-forming Complex. II. Six-dimensional Structure. AJ
@@ -742,6 +817,10 @@ with its source, star table and data notes at
   Astrophysics: Developing New Methods, Discovering Our Universe, and
   Educating the Earth.
   \href{https://arxiv.org/abs/2106.00152}{arXiv:2106.00152}
+\item
+  Lauer, T. R., Munro, D. H., Spencer, J. R., Buie, M. W., et al. 2025. A
+  Demonstration of Interstellar Navigation Using New Horizons.
+  \href{https://arxiv.org/abs/2506.21666}{arXiv:2506.21666}
 \item
   Lindegren, L., Bastian, U., Biermann, M., et al. 2021. Gaia Early Data
   Release 3: Parallax bias versus magnitude, colour, and position. A\&A
