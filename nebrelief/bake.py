@@ -28,7 +28,9 @@ def bake(cfg, out_dir, base_dir="."):
     os.makedirs(out_dir, exist_ok=True)
     img = cfg["image"]
     paths = [os.path.join(base_dir, p) for p in ([img] if isinstance(img, str) else img)]
-    rgb = _square(load_rgb01(paths))
+    raw = load_rgb01(paths)
+    rh, rw = raw.shape[:2]
+    rgb = _square(raw)
     n = rgb.shape[0]
     to8 = lambda a: cv2.cvtColor((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR)
     side = min(n, 4096)
@@ -46,22 +48,31 @@ def bake(cfg, out_dir, base_dir="."):
     wpc = width_pc or 1.0                                      # no distance given: lengths are in box widths
     star = cfg.get("star_xy")
     prior = cfg.get("prior") or (DEFAULT_PRIOR if star else {"type": "flat"})
-    small = cv2.resize(rgb, (WORK_N, WORK_N), interpolation=cv2.INTER_AREA)
-    est = estimate_height(luminance(small), wpc, tuple(star) if star else (0.5, 0.5), prior, cfg.get("relief"))
-    zb = cv2.resize(est["z_pc"] / wpc, (DEPTH_N, DEPTH_N), interpolation=cv2.INTER_AREA)
+    # Estimate on the picture itself (it may not be square), then pad the height map like the colour texture.
+    m = max(rh, rw)
+    size = lambda side: (max(1, round(side * rw / m)), max(1, round(side * rh / m)))
+    small = cv2.resize(raw, size(WORK_N), interpolation=cv2.INTER_AREA)
+    est = estimate_height(luminance(small), wpc * rw / m, tuple(star) if star else (0.5, 0.5), prior, cfg.get("relief"))
+    cw, ch = size(DEPTH_N)
+    left, top = (DEPTH_N - cw) // 2, (DEPTH_N - ch) // 2
+    pad = lambda a: cv2.copyMakeBorder(cv2.resize(a, (cw, ch), interpolation=cv2.INTER_AREA), top, DEPTH_N - ch - top,
+                                       left, DEPTH_N - cw - left, cv2.BORDER_REPLICATE)
+    zb, dust = pad(est["z_pc"] / wpc), pad(est["dust"])
+    if star:      # given as fractions of the picture (may lie outside it); the scene is the padded square
+        star = [(star[0] * rw + (m - rw) / 2) / m, (star[1] * rh + (m - rh) / 2) / m]
     zmin, zmax = float(zb.min()), float(zb.max())
     if zmax - zmin < 1e-6:
         zmax = zmin + 1e-6
     q16 = np.round((zb - zmin) / (zmax - zmin) * 65535).astype(np.uint16)
     png = np.zeros((DEPTH_N, DEPTH_N, 3), np.uint8)
     png[..., 2], png[..., 1] = (q16 >> 8).astype(np.uint8), (q16 & 255).astype(np.uint8)   # R, G = 16-bit height
-    png[..., 0] = np.clip(cv2.resize(est["dust"], (DEPTH_N, DEPTH_N)) * 255, 0, 255).astype(np.uint8)
+    png[..., 0] = np.clip(dust * 255, 0, 255).astype(np.uint8)
     cv2.imwrite(os.path.join(out_dir, "depth.png"), png)
 
     scene = {
         "name": cfg.get("name", "Untitled nebula"), "credit": cfg.get("credit", ""),
         "color": "color.jpg", "color_hi": color_hi, "depth": "depth.png", "depth_n": DEPTH_N,
-        "zmin": zmin, "zmax": zmax, "star_xy": star,
+        "zmin": zmin, "zmax": zmax, "star_xy": star, "picture_half": [0.5 * rw / m, 0.5 * rh / m],
         "width_pc": width_pc, "width_ly": (width_pc * PC_TO_LY if width_pc else None), "distance_pc": dist,
         "depth_default": cfg.get("depth_default", 4.0),
         "depth_is_modelled": True,

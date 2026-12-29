@@ -59,15 +59,19 @@ def shading_relief(Lo, width_pc, centre_xy, prior, rho_min_pc=0.04):
     # explicit polar maps (cv2.remap) so every output pixel is defined on every OpenCV version
     rpx = ((np.arange(nr, dtype=np.float32) + 0.5) * max_r / nr)[None, :]
     phi = ((np.arange(nphi, dtype=np.float32) + 0.5) * (2 * np.pi / nphi))[:, None]
+    # With the light source outside the picture, rays cross empty space before they reach it: no slope there.
+    inside = 0 <= centre_xy[0] <= 1 and 0 <= centre_xy[1] <= 1
     cp = cv2.remap(c, (cx + rpx * np.cos(phi)).astype(np.float32), (cy + rpx * np.sin(phi)).astype(np.float32),
-                   cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                   cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE if inside else cv2.BORDER_CONSTANT, borderValue=0)
     drho = max_r / nr * (width_pc / w)
     rho = (np.arange(nr, dtype=np.float32) + 0.5) * drho
     zp = prior_height(rho, prior)
     g = np.clip(-zp + rho * np.gradient(zp, drho), 0.03, None)
     slope = g[None, :] * np.expm1(np.clip(cp, -1.5, 1.5)) / np.maximum(rho, rho_min_pc)[None, :]
     zr = np.cumsum(slope * drho, axis=1).astype(np.float32)
-    zr = zr - cv2.GaussianBlur(zr, (0, 0), sigmaX=SIG_XL * w * nr / max_r, sigmaY=0.01)   # remove radial drift
+    # remove radial drift. With the source outside the picture rays are long and nearly parallel, and the
+    # usual width removes real relief; twice the width was chosen on synthetic tuning scenes (seeds 100-105).
+    zr = zr - cv2.GaussianBlur(zr, (0, 0), sigmaX=(1.0 if inside else 2.0) * SIG_XL * w * nr / max_r, sigmaY=0.01)
     zr = cv2.GaussianBlur(zr, (0, 0), sigmaX=0.01, sigmaY=2.0)                           # calm ray-to-ray streaks
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     jr = np.clip(np.hypot(xx - cx, yy - cy) / max_r * nr - 0.5, 0, nr - 1).astype(np.float32)
@@ -93,8 +97,9 @@ def estimate_height(L, width_pc=1.0, centre_xy=(0.5, 0.5), prior=None, relief=No
     c_mid = np.log(np.maximum(S_large, eps) / np.maximum(S_xl, eps))
     c_fine = np.log(np.maximum(S_fine, eps) / np.maximum(S_large, eps))
     cy, cx = int(centre_xy[1] * h), int(centre_xy[0] * w)
+    inside = 0 <= cx < w and 0 <= cy < h              # the light source may lie outside the picture
     r = max(2, int(0.006 * w))
-    S0 = float(np.median(S_large[max(cy - r, 0):cy + r + 1, max(cx - r, 0):cx + r + 1]))
+    S0 = float(np.median(S_large[max(cy - r, 0):cy + r + 1, max(cx - r, 0):cx + r + 1])) if inside else 0.0
     S0 = S0 if S0 > 1e-3 else float(np.percentile(S_large, 99))
     fade = np.clip(S_xl / (relief["fade_level"] * S0), 0, 1)      # no invented relief where there is no light
     if relief.get("mode", "shading") == "shading" and prior.get("type") in ("blister", "dome"):
@@ -111,6 +116,6 @@ def estimate_height(L, width_pc=1.0, centre_xy=(0.5, 0.5), prior=None, relief=No
     dust = _blur(np.clip((S_mid - S_fine) / np.maximum(S_mid, eps), 0, 1), 1.2 / 1024)
     z = prior_height(rho, prior) + (rel + relief["dust_pc"] * dust) * fade
     z = _blur(z.astype(np.float32), 1.5 / 1024)
-    if pin_floor and prior.get("type") == "blister":
+    if pin_floor and inside and prior.get("type") == "blister":
         z = z - z[cy, cx] - prior["floor_pc"]
     return {"z_pc": z.astype(np.float32), "dust": dust.astype(np.float32), "fade": fade.astype(np.float32)}

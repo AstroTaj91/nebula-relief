@@ -33,12 +33,12 @@ Copy `examples/orion/config.json` and change:
 | --- | --- |
 | `image` | One image file (JPEG, PNG, TIFF), one FITS file, or three FITS files as `[red, green, blue]` |
 | `field_arcmin`, `distance_pc` | Field of view and distance. Leave both out if unknown; lengths are then in box widths |
-| `star_xy` | The illuminating star, as fractions of the image (x right, y down). Leave out if there is none |
+| `star_xy` | The illuminating star, as fractions of the image (x right, y down). It may lie outside the image (values below 0 or above 1); that case is less accurate (pattern r about 0.38 to 0.44 in synthetic tests). Leave out if there is none |
 | `prior.type` | `blister` (cavity on a cloud face), `dome` (near side of a shell), or `flat` |
 | `prior.floor_pc` etc. | Geometry from the literature for your object |
 | `relief.mode` | `shading` (default with a star) or `contrast` |
 
-Non-square images are padded to a square.
+Non-square images are estimated as they are and padded to a square for the viewer; `scene.json` records `picture_half` so a viewer can trim the padding.
 
 ## How the depth is built
 
