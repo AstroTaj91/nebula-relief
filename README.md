@@ -2,6 +2,8 @@
 
 Turn one image of an emission nebula into an interactive 3D scene that runs in any WebGL2 browser.
 
+**DOI:** [10.5281/zenodo.25728624](https://doi.org/10.5281/zenodo.25728624) (paper and archive, all versions)
+
 **Live demo (Orion Nebula):** https://orion-nebula-3d.vercel.app (the unchanged v0.1.0 output is kept at https://orion-nebula-3d.vercel.app/v0.1/)
 
 **Status: v0.1.0, early.** The depth in every scene is a *model*, not a measurement. Read "What is and is not tested" before you rely on it.
@@ -68,7 +70,7 @@ This builds on ideas from Nadeau et al. 2001 (Orion for the Hayden Planetarium),
 
 ## Paper
 
-`paper/relief-volumes-paper.pdf` describes the method, the validation and the limits.
+`paper/relief-volumes-paper.pdf` describes the method, the validation and the limits. It is published on Zenodo: https://doi.org/10.5281/zenodo.25728624
 
 ## Credits
 
@@ -81,4 +83,6 @@ MIT for the code (see LICENSE). The Orion example image is not covered by the MI
 
 ## Citing
 
-See `CITATION.cff`.
+Sarin, T. (2026). Relief volumes: interactive 3D nebula rendering from a single image. Zenodo. https://doi.org/10.5281/zenodo.25728624
+
+See also `CITATION.cff`.

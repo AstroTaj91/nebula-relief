@@ -8,5 +8,6 @@ authors:
     given-names: Taj
     affiliation: "Tempus Innovation"
 license: MIT
+doi: 10.5281/zenodo.25728624
 repository-code: "https://github.com/AstroTaj91/nebula-relief"
 url: "https://orion-nebula-3d.vercel.app"

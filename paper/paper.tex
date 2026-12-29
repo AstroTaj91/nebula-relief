@@ -91,7 +91,7 @@
 \title{Relief volumes: interactive 3D nebula rendering from a single
 image}
 \author{Taj Sarin\\[3pt] {\normalsize Tempus Innovation}}
-\date{28 December 2026}
+\date{Version 0.1.1, 29 December 2026}
 
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
 \setcounter{topnumber}{2}\setcounter{totalnumber}{3}
@@ -116,7 +116,7 @@ almost entirely by the prior: adding shading lowers RMS error by about
 teaching, not a measurement. The tool is demonstrated on the Hubble ACS
 mosaic of the Orion Nebula.
 
-The live demo extends the first release in three ways. A slider fades
+The live demo extends the first release in five ways. A slider fades
 the surface between X-ray (Chandra), visible (Hubble) and infrared
 (2MASS) images, registered to 0.17 arcsec with Gaia star positions. A
 full-resolution tile sharpens the core. A second view places 1,311 Gaia
@@ -618,7 +618,8 @@ run.
 open circles foreground stars and squares background stars. The line
 through each star is its 1 sigma distance error. The plane is the Hubble
 image at the cluster distance, with the sky stretched 58 times. Stars
-nearer than 250 pc or farther than 650 pc (86 of 1,314) are not drawn.
+nearer than 250 pc or farther than 650 pc (86 of 1,314, a total that includes three
+bright stars with poorer fits, kept and flagged in the view) are not drawn.
 Star data: ESA Gaia DR3.}
 \end{figure}
 
@@ -733,7 +734,9 @@ The depth in every scene is a model, and the viewer says so on screen.
 \hypertarget{availability}{%
 \section{Availability}\label{availability}}
 
-Version 0.1.0 of the code, with the Orion example, tests, validation
+This paper is archived on Zenodo at
+\href{https://doi.org/10.5281/zenodo.25728624}{doi.org/10.5281/zenodo.25728624}
+(all versions). Version 0.1.0 of the code, with the Orion example, tests, validation
 script and tables, is public under the MIT license at
 \href{https://github.com/AstroTaj91/nebula-relief}{github.com/AstroTaj91/nebula-relief}.
 A live demo of version 0.1.0 is at
